@@ -1,32 +1,36 @@
-﻿# TCLimate Web
+﻿# TCLimate AC
 
-A local React port of [TCLimate](https://github.com/umarz317/TCLimate), the unofficial TCL Home AC controller.
+An unofficial Windows 11 Widgets board controller for air conditioners paired with TCL Home. Press **Win+W** to switch ACs, adjust the temperature, and view room readings and electricity usage.
 
-## Run on this computer
+![TCLimate AC widget preview with a wall-mounted AC and temperature buttons](native-widget/Assets/preview-native.png)
 
-```sh
-bun install
-bun run dev
-```
+TCLimate connects directly to TCL Home. Windows starts the widget provider when the board needs it.
 
-Open the local address Vite prints. Select the region where your TCL Home account was created. For Pakistan, choose **Pakistan / Singapore**. Sign in with your TCL Home email and TCL password. If you normally use Google sign-in, set a TCL password in TCL Home under **Account Security** first.
+## Install
 
-Pair new air conditioners in the official TCL Home app, then use **Refresh**. **Explore demo** uses sample devices and electricity readings and works without signing in.
+You need **Windows 11 x64** with Widgets enabled, the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), internet access, and an AC already paired in TCL Home.
 
-```sh
-bun run lint
-bun run build
-bun run preview
-```
+1. Download and open the signed x64 MSIX from the repository’s **Releases** page when available. For a local development build, see **Build from source** below.
+2. Press **Win+W → Add widgets** and select **TCLimate AC**. If it is missing immediately after installation, close and reopen the board.
+3. Select **Account** on the card to sign in. You can also open **TCLimate AC** from Start. For Pakistan accounts, select **Pakistan / Singapore**. If you use Google to sign in to TCL Home, set a TCL Home password in the official app first.
+4. Return to the board and choose **Refresh**. **Settings** includes mode, fan, airflow, Eco, sleep, display, and beep where supported. **Usage** shows daily electricity readings where TCL provides them.
 
-Both Vite servers include the local API. The built files in `dist` need that API for live controls. Run from a terminal with outbound HTTPS access to TCL and AWS.
+## Compatibility and privacy
 
-## Behavior
+The widget enables controls for supported **Split AC** models with readable state. Compatibility varies by model and account region because the widget uses unofficial TCL cloud endpoints. Command confirmation means TCL’s cloud reported the requested state. A blank electricity reading means TCL supplied no data for that day.
 
-The server keeps the login session and temporary AWS credentials in memory. It binds to loopback by default. The browser gets an HTTP-only session cookie. Sign out clears the local session, and restarting the server requires signing in again.
+Account and device requests go to TCL Home and AWS IoT. Windows encrypts the saved account email, region, and TCL Home password hash in local package data. The widget uses this hash to reconnect. **Account → Sign out** deletes the saved sign-in. The widget includes no analytics.
 
-The dashboard polls while visible. Commands are checked against the device state reported by TCL. Controls are limited to supported Split AC models and the settings each unit reports. The seven-day total requires readings for all seven days.
+## Build from source
 
-The web port uses polling in place of the native app's MQTT updates. macOS Keychain and Launch at Login are platform-specific.
+On Windows 11 x64, install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). With Windows Developer Mode enabled, run this in Windows PowerShell from the repo root.
 
-The port follows the upstream MIT-licensed TCLimate protocol implementation. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+    .\native-widget\Install.ps1
+
+Pass **-BuildOnly** to build without registering the package. Keep the generated **native-widget/layout** directory while using the local development package. To uninstall it, go to **Settings → Apps → Installed apps** and remove **TCLimate AC**.
+
+See [RELEASING.md](RELEASING.md) for MSIX packaging and GitHub releases, and [CHANGELOG.md](CHANGELOG.md) for version history.
+
+## License
+
+[MIT](LICENSE). TCLimate is an independent project unaffiliated with TCL. The cloud implementation builds on [Umar Afzal’s TCLimate](https://github.com/umarz317/TCLimate) and its upstream TCL Home integration. Windows registration helpers come from [Microsoft’s Windows App SDK Widgets sample](https://github.com/microsoft/WindowsAppSDK-Samples/tree/main/Samples/Widgets). See the [third-party notices](THIRD_PARTY_NOTICES.md).
