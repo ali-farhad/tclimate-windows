@@ -2,7 +2,8 @@
     [Parameter(Mandatory)] [ValidatePattern('^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$')] [string]$Tag,
     [string]$Dotnet = 'dotnet',
     [string]$OutputDirectory = (Join-Path $PSScriptRoot '../artifacts'),
-    [ValidatePattern('^[A-Fa-f0-9]{40}$')] [string]$SigningThumbprint
+    [ValidatePattern('^[A-Fa-f0-9]{40}$')] [string]$SigningThumbprint,
+    [ValidateRange(0, 65535)] [int]$PreviewNumber = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,7 +13,8 @@ $parts = $Tag.Substring(1).Split('.')
 if ($parts.Where({ [long]$_ -gt 65535 }).Count -or $parts[0] -eq '0') {
     throw 'MSIX version components must be 0–65535, and the major version must be greater than zero.'
 }
-$packageVersion = $Tag.Substring(1) + '.0'
+if ($PreviewNumber -and $SigningThumbprint) { throw 'Build a developer preview or a signed MSIX in separate runs.' }
+$packageVersion = $Tag.Substring(1) + '.' + $PreviewNumber
 
 function Find-SdkTool([string]$Name) {
     $installed = Get-Command $Name -ErrorAction SilentlyContinue
@@ -61,12 +63,18 @@ try {
     # Empty directories are skipped by MakeAppx, so include a marker for the extension's public folder.
     [IO.File]::WriteAllText((Join-Path $payload 'Public/README.txt'), 'TCLimate Windows Widgets extension.')
 
-    $filename = "TCLimate-AC-$Tag-x64$suffix.msix"
-    $package = Join-Path $stage $filename
     Get-ChildItem -LiteralPath $payload -File -Filter '*.pdb' | Remove-Item
-    $makeAppx = Find-SdkTool 'makeappx.exe'
-    & $makeAppx pack /d $payload /p $package
-    if ($LASTEXITCODE -ne 0) { throw 'MakeAppx could not package TCLimate.' }
+    $filename = if ($PreviewNumber) { "TCLimate-AC-$Tag-preview.$PreviewNumber-x64.zip" } else { "TCLimate-AC-$Tag-x64$suffix.msix" }
+    $package = Join-Path $stage $filename
+    if ($PreviewNumber) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'preview/Install.cmd'),(Join-Path $PSScriptRoot 'preview/INSTALL.md') -Destination $payload
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::CreateFromDirectory($payload, $package)
+    } else {
+        $makeAppx = Find-SdkTool 'makeappx.exe'
+        & $makeAppx pack /d $payload /p $package
+        if ($LASTEXITCODE -ne 0) { throw 'MakeAppx could not package TCLimate.' }
+    }
 
     if ($SigningThumbprint) {
         $signTool = Find-SdkTool 'signtool.exe'

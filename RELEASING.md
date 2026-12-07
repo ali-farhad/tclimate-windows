@@ -1,5 +1,13 @@
 ﻿# Releasing TCLimate AC
 
+## Build a developer preview
+
+Run this from Windows PowerShell with the .NET 10 SDK.
+
+    .\scripts\Build-Release.ps1 -Tag v1.0.1 -PreviewNumber 1
+
+Attach **TCLimate-AC-v1.0.1-preview.1-x64.zip** and its **.sha256** file from **artifacts/** to a GitHub pre-release tagged **v1.0.1-preview.1**. The ZIP contains the prebuilt widget, **Install.cmd**, and [installation instructions](scripts/preview/INSTALL.md). Testers need Windows Developer Mode and the .NET 10 Desktop Runtime for x64. Increment the preview number for each new build of the same base version.
+
 ## Build an MSIX
 
 From Windows PowerShell with the .NET 10 SDK installed:

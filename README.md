@@ -10,7 +10,7 @@ TCLimate connects directly to TCL Home. Windows starts the widget provider when 
 
 You need **Windows 11 x64** with Widgets enabled, the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), internet access, and an AC already paired in TCL Home.
 
-1. Download and open the signed x64 MSIX from the repository’s **Releases** page when available. For a local development build, see **Build from source** below.
+1. Download the x64 package from [GitHub Releases](https://github.com/ali-farhad/tclimate-windows/releases). For the developer-preview ZIP, extract it to a folder you can keep and follow [INSTALL.md](scripts/preview/INSTALL.md). If you downloaded a signed MSIX, open it to install.
 2. Press **Win+W → Add widgets** and select **TCLimate AC**. If it is missing immediately after installation, close and reopen the board.
 3. Select **Account** on the card to sign in. You can also open **TCLimate AC** from Start. For Pakistan accounts, select **Pakistan / Singapore**. If you use Google to sign in to TCL Home, set a TCL Home password in the official app first.
 4. Return to the board and choose **Refresh**. **Settings** includes mode, fan, airflow, Eco, sleep, display, and beep where supported. **Usage** shows daily electricity readings where TCL provides them.
